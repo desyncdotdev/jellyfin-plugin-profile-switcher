@@ -108,6 +108,20 @@ if (mode === 'webos') {
     assert.equal(await app.evaluate(() => window.NativeShell.AppHost.appName()), 'Jellyfin for WebOS');
     await app.locator('.psw-header').waitFor();
     await shot('home');
+    const focusStyle = async selector => {
+        await app.locator(selector).focus();
+        await page.waitForTimeout(500);
+        return app.locator(selector).evaluate(node => {
+            const { color, transform } = getComputedStyle(node);
+            return { focused: document.activeElement === node, color, transform };
+        });
+    };
+    const searchFocus = await focusStyle('.headerSearchButton');
+    assert.equal(searchFocus.focused, true);
+    assert.notEqual(searchFocus.transform, 'none');
+    assert.deepEqual(await focusStyle('.psw-header'), searchFocus);
+    await shot('header-focus');
+    ok('the header button is highlighted like the ones next to it');
 }
 
 await openPicker();

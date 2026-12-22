@@ -495,6 +495,8 @@
             var headerButton = button('headerButton headerButtonRight paper-icon-button-light psw-header', open);
             headerButton.title = 'Switch profile';
             headerButton.setAttribute('aria-label', 'Switch profile');
+            // The web client's themes highlight focused header buttons with this class, which it sets only in the TV layout.
+            if (document.documentElement.classList.contains('layout-tv')) headerButton.classList.add('show-focus');
             var icon = el('span', 'material-icons switch_account');
             icon.setAttribute('aria-hidden', 'true');
             headerButton.appendChild(icon);

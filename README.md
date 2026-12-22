@@ -3,6 +3,8 @@
 A "Who's watching?" screen for Jellyfin. Every account that has signed in on a device can be chosen there without typing
 the password again.
 
+![Who's watching? with three profiles](docs/picker.png)
+
 - **When it asks:** when Jellyfin opens on a TV, and again after 30 minutes away. Change both under Dashboard > Plugins >
   Profile Switcher.
 - **Switching yourself:** use the button in the top bar on TVs, or **Switch profile** in the menu under your profile
@@ -11,6 +13,8 @@ the password again.
 - **Remove a profile** signs that account out on this device. The normal **Sign out** does the same.
 
 Accounts that sign in with "Remember me" turned off are not saved.
+
+![Home screen on a TV with the switch button in the top bar](docs/home.png)
 
 ## Where it works
 
@@ -23,6 +27,19 @@ Accounts that sign in with "Remember me" turned off are not saved.
 
 It needs Jellyfin 12.
 
+## Install
+
+1. In Jellyfin, open Dashboard > Plugins > Manage Repositories and add this address:
+
+   ```
+   https://github.com/desyncdotdev/jellyfin-plugin-profile-switcher/releases/latest/download/manifest.json
+   ```
+
+2. Install **Profile Switcher** from the plugin list.
+3. Restart Jellyfin, then close and reopen the app on the TV.
+
+If you copied the plugin into the plugins folder by hand, delete that copy first.
+
 ## Security
 
 There is no PIN. Anyone who can use the device can choose any profile on it, including an administrator's. Do not save an
@@ -31,13 +48,6 @@ administrator account on a shared TV.
 Each saved login is an access token in the browser storage of that device, the same place Jellyfin keeps the current
 login. Passwords are not stored. Changing a password or removing the device under Dashboard > Devices ends the saved
 login.
-
-## Install
-
-1. Run `./build.sh`. It needs Docker.
-2. Copy `dist/Jellyfin.Plugin.ProfileSwitcher.dll` to `plugins/ProfileSwitcher/` in the Jellyfin data folder. With the
-   official Docker image, that is `/config/plugins/ProfileSwitcher/`.
-3. Restart Jellyfin, then close and reopen the app on the TV.
 
 ## How it works
 
@@ -49,8 +59,15 @@ on the first load, so the script carries that across the reload.
 
 `src/Web/client.js` must stay ES5, because older LG TVs run Chrome 38.
 
-## Test
+## Development
 
-`tests/e2e.mjs` drives Chrome with `playwright-core`. It expects a Jellyfin server at `JELLYFIN_URL` with the plugin and
-the users Alex (`alexpw`) and Robin (`robinpw`). Run `node e2e.mjs desktop`, or `node e2e.mjs webos` with
-`WEBOS_FRONTEND` set to the `frontend` folder of a [jellyfin-webos](https://github.com/jellyfin/jellyfin-webos) checkout.
+- `./build.sh` builds the plugin into `dist/`. It needs Docker.
+- `./tests/run.sh` runs the browser tests against a temporary Jellyfin server. It needs Docker, Node and Chrome.
+- `./package.sh` makes the zip and the `manifest.json` that Jellyfin installs from.
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org). Merging the release pull request publishes a
+new version.
+
+## License
+
+[GPL-3.0](LICENSE)

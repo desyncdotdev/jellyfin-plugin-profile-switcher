@@ -23,3 +23,5 @@ const { AccessToken } = await call('/Users/AuthenticateByName', { Username: 'Ale
 for (const name of ['Robin', 'Kids']) {
     await call('/Users/New', { Name: name, Password: `${name.toLowerCase()}pw` }, AccessToken);
 }
+// A library whose page has many header tabs
+await call('/Library/VirtualFolders?name=Movies&collectionType=movies&refreshLibrary=false', { LibraryOptions: {} }, AccessToken);

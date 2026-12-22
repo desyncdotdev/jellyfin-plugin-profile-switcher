@@ -1,4 +1,19 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["local>desyncdotdev/shared"]
+  "extends": ["local>desyncdotdev/shared"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The newest Jellyfin server that the browser tests run on",
+      "managerFilePatterns": ["/^mise\\.toml$/"],
+      "matchStrings": ["# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\nrun = \"tests/run\\.sh (?<currentValue>[^\"]+)\""]
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "These set the oldest Jellyfin server the plugin works on. Raise them by hand, together with targetAbi in package.py and test:oldest in mise.toml",
+      "matchPackageNames": ["Jellyfin.Controller", "Jellyfin.Model"],
+      "enabled": false
+    }
+  ]
 }

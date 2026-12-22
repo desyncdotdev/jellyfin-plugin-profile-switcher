@@ -65,6 +65,7 @@ on the first load, so the script carries that across the reload.
 mise install
 mise run build
 mise run test
+mise run test:oldest
 mise run package
 ```
 

@@ -107,8 +107,12 @@ if (mode === 'webos') {
     await app.locator('.psw-header').waitFor();
     await shot('home');
     const focusStyle = async selector => {
-        await app.locator(selector).focus();
-        await page.waitForTimeout(500);
+        // The home page takes the focus once when its cards have loaded, so try again if that happens in between.
+        for (let i = 0; i < 5; i++) {
+            await app.locator(selector).focus();
+            await page.waitForTimeout(500);
+            if (await app.locator(selector).evaluate(node => document.activeElement === node)) break;
+        }
         return app.locator(selector).evaluate(node => {
             const { color, transform } = getComputedStyle(node);
             return { focused: document.activeElement === node, color, transform };

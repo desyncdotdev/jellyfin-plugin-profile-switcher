@@ -125,10 +125,19 @@ if (mode === 'webos') {
 if (mode === 'desktop') {
     for (const [ name, width ] of [ [ 'phone', 390 ], [ 'home', 1280 ] ]) {
         await page.setViewportSize({ width, height: 800 });
-        const icon = await page.locator('.psw-toolbar').boundingBox();
-        const avatar = await page.locator('[aria-controls=app-user-menu]').boundingBox();
-        assert.ok(icon.x + icon.width <= avatar.x && avatar.x + avatar.width <= width);
-        assert.ok(Math.abs(icon.y + icon.height / 2 - avatar.y - avatar.height / 2) < 2);
+        // The page can still move while it adapts to the new size, so measure both at once and wait for them to settle.
+        const measure = () => page.evaluate(() => [ '.psw-toolbar', '[aria-controls=app-user-menu]' ]
+            .map(selector => document.querySelector(selector)?.getBoundingClientRect().toJSON()));
+        const isBeside = ([ icon, avatar ]) => icon && avatar && icon.width > 0
+            && icon.right <= avatar.left && avatar.right <= width
+            && Math.abs(icon.top + icon.bottom - avatar.top - avatar.bottom) < 4;
+        const end = Date.now() + 10000;
+        let boxes = await measure();
+        while (!isBeside(boxes) && Date.now() < end) {
+            await page.waitForTimeout(100);
+            boxes = await measure();
+        }
+        assert.ok(isBeside(boxes), `the buttons are not side by side at ${width}px: ${JSON.stringify(boxes)}`);
         await shot(name);
     }
     ok('the switch button sits next to the user button');

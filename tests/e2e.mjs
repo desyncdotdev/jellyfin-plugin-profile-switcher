@@ -22,7 +22,10 @@ const context = await browser.newContext({
 const page = await context.newPage();
 page.setDefaultTimeout(15000);
 const errors = [];
-page.on('pageerror', e => errors.push(e.message));
+page.on('pageerror', e => {
+    // Jellyfin 12.0 reports this itself when a page closes while it is still loading.
+    if (e.message !== 'CancelledError') errors.push(e.message);
+});
 
 let app; // the frame the web client runs in
 let shellServer;
@@ -55,12 +58,7 @@ const signIn = async name => {
         .some(s => Object.values(s).some(p => p.name === n)), name);
 };
 const openPicker = async () => {
-    if (mode === 'webos') {
-        await app.locator('.psw-header').click();
-    } else {
-        await page.locator('[aria-controls=app-user-menu]').click();
-        await page.locator('.psw-menu').click();
-    }
+    await app.locator(mode === 'webos' ? '.psw-header' : '.psw-toolbar').click();
     await picker().waitFor();
 };
 
@@ -108,6 +106,41 @@ if (mode === 'webos') {
     assert.equal(await app.evaluate(() => window.NativeShell.AppHost.appName()), 'Jellyfin for WebOS');
     await app.locator('.psw-header').waitFor();
     await shot('home');
+    const focusStyle = async selector => {
+        await app.locator(selector).focus();
+        await page.waitForTimeout(500);
+        return app.locator(selector).evaluate(node => {
+            const { color, transform } = getComputedStyle(node);
+            return { focused: document.activeElement === node, color, transform };
+        });
+    };
+    const searchFocus = await focusStyle('.headerSearchButton');
+    assert.equal(searchFocus.focused, true);
+    assert.notEqual(searchFocus.transform, 'none');
+    assert.deepEqual(await focusStyle('.psw-header'), searchFocus);
+    await shot('header-focus');
+    ok('the header button is highlighted like the ones next to it');
+}
+
+if (mode === 'desktop') {
+    for (const [ name, width ] of [ [ 'phone', 390 ], [ 'home', 1280 ] ]) {
+        await page.setViewportSize({ width, height: 800 });
+        // The page can still move while it adapts to the new size, so measure both at once and wait for them to settle.
+        const measure = () => page.evaluate(() => [ '.psw-toolbar', '[aria-controls=app-user-menu]' ]
+            .map(selector => document.querySelector(selector)?.getBoundingClientRect().toJSON()));
+        const isBeside = ([ icon, avatar ]) => icon && avatar && icon.width > 0
+            && icon.right <= avatar.left && avatar.right <= width
+            && Math.abs(icon.top + icon.bottom - avatar.top - avatar.bottom) < 4;
+        const end = Date.now() + 10000;
+        let boxes = await measure();
+        while (!isBeside(boxes) && Date.now() < end) {
+            await page.waitForTimeout(100);
+            boxes = await measure();
+        }
+        assert.ok(isBeside(boxes), `the buttons are not side by side at ${width}px: ${JSON.stringify(boxes)}`);
+        await shot(name);
+    }
+    ok('the switch button sits next to the user button');
 }
 
 await openPicker();
@@ -153,6 +186,13 @@ if (mode === 'webos') {
     await page.keyboard.press('Escape');
     await picker().waitFor({ state: 'detached' });
     ok('Escape closes the picker');
+
+    await page.locator('[aria-controls=app-user-menu]').click();
+    await page.locator('.psw-menu').click();
+    await picker().waitFor();
+    await page.keyboard.press('Escape');
+    await picker().waitFor({ state: 'detached' });
+    ok('the user menu opens the picker too');
 
     // Signing out ends that login on the server, so the profile leaves the picker.
     await page.locator('[aria-controls=app-user-menu]').click();

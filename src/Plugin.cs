@@ -27,6 +27,9 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
         new PluginPageInfo
         {
             Name = Name,
+            DisplayName = Name,
+            EnableInMainMenu = true,
+            MenuIcon = "switch_account",
             EmbeddedResourcePath = "Jellyfin.Plugin.ProfileSwitcher.Configuration.config.html"
         }
     ];

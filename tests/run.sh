@@ -1,0 +1,34 @@
+#!/bin/sh
+# Runs the browser tests against a temporary Jellyfin server with the plugin from dist/. Needs Docker, Node and Chrome.
+set -eu
+cd "$(dirname "$0")"
+export JELLYFIN_URL=http://localhost:18096
+work="$(mktemp -d)"
+server=profile-switcher-test
+trap 'docker rm -fv "$server" >/dev/null 2>&1; rm -rf "$work"' EXIT
+
+npm ci --silent
+git clone -q -c advice.detachedHead=false --depth 1 -b v1.2.2 https://github.com/jellyfin/jellyfin-webos.git "$work/webos"
+export WEBOS_FRONTEND="$work/webos/frontend"
+export SHOTS="${SHOTS:-$work}"
+
+mkdir -p "$work/plugins/ProfileSwitcher"
+cp ../dist/Jellyfin.Plugin.ProfileSwitcher.dll "$work/plugins/ProfileSwitcher/"
+docker create --name "$server" -p 127.0.0.1:18096:8096 jellyfin/jellyfin:12.4 >/dev/null
+docker cp -q "$work/plugins" "$server:/config/"
+docker start "$server" >/dev/null
+
+tries=0
+until curl -sfo /dev/null "$JELLYFIN_URL/Startup/User"; do
+    tries=$((tries + 1))
+    [ "$tries" -lt 60 ] || { docker logs "$server"; exit 1; }
+    sleep 1
+done
+node setup.mjs
+
+node e2e.mjs desktop & desktop=$!
+node e2e.mjs webos & webos=$!
+status=0
+wait "$desktop" || status=1
+wait "$webos" || status=1
+exit "$status"

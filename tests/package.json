@@ -1,0 +1,8 @@
+{
+  "name": "jellyfin-plugin-profile-switcher-tests",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

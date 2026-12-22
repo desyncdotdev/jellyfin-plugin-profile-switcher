@@ -1,4 +1,4 @@
-// Usage: node e2e.mjs <desktop|webos>. See README.md for the server it expects.
+// Usage: node e2e.mjs <desktop|webos>. run.sh starts the server it expects.
 // WEBOS_FRONTEND points at the frontend folder of a jellyfin-webos checkout.
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';

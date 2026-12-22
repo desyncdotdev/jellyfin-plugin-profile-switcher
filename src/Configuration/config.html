@@ -1,0 +1,47 @@
+<div id="ProfileSwitcherConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-select">
+    <div data-role="content">
+        <div class="content-primary">
+            <h1>Profile Switcher</h1>
+            <form id="ProfileSwitcherConfigForm">
+                <div class="selectContainer">
+                    <label class="selectLabel" for="AskOnStart">Ask who's watching when Jellyfin opens</label>
+                    <select is="emby-select" id="AskOnStart" class="emby-select-withcolor emby-select">
+                        <option value="Tv">On TVs</option>
+                        <option value="All">On every device</option>
+                        <option value="Off">Never</option>
+                    </select>
+                    <div class="fieldDescription">You can always switch with the button in the top bar, or from the menu under your profile picture.</div>
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="AskAgainMinutes">Ask again after this many minutes away</label>
+                    <input is="emby-input" id="AskAgainMinutes" type="number" min="0" step="1" required />
+                    <div class="fieldDescription">Counts the time Jellyfin is in the background or the TV is off. Use 0 to only ask when Jellyfin opens.</div>
+                </div>
+                <button is="emby-button" type="submit" class="raised button-submit block emby-button"><span>Save</span></button>
+            </form>
+        </div>
+    </div>
+    <script type="text/javascript">
+        (function () {
+            var id = '6f0c1b0e-6a0d-4b57-9d0e-2f6f3f0a9c41';
+            var page = document.querySelector('#ProfileSwitcherConfigPage');
+            page.addEventListener('pageshow', function () {
+                Dashboard.showLoadingMsg();
+                ApiClient.getPluginConfiguration(id).then(function (config) {
+                    page.querySelector('#AskOnStart').value = config.AskOnStart;
+                    page.querySelector('#AskAgainMinutes').value = config.AskAgainMinutes;
+                    Dashboard.hideLoadingMsg();
+                });
+            });
+            page.querySelector('#ProfileSwitcherConfigForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                Dashboard.showLoadingMsg();
+                ApiClient.getPluginConfiguration(id).then(function (config) {
+                    config.AskOnStart = page.querySelector('#AskOnStart').value;
+                    config.AskAgainMinutes = parseInt(page.querySelector('#AskAgainMinutes').value, 10) || 0;
+                    ApiClient.updatePluginConfiguration(id, config).then(Dashboard.processPluginConfigurationUpdateResult);
+                });
+            });
+        })();
+    </script>
+</div>

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs the browser tests against a temporary Jellyfin server with the plugin from dist/. Needs Docker, Node and Chrome.
+# Runs the browser tests against a temporary Jellyfin server with the plugin from dist/publish/. Needs Docker, Node and Chrome.
 set -eu
 cd "$(dirname "$0")"
 export JELLYFIN_URL=http://localhost:18096
@@ -13,7 +13,7 @@ export WEBOS_FRONTEND="$work/webos/frontend"
 export SHOTS="${SHOTS:-$work}"
 
 mkdir -p "$work/plugins/ProfileSwitcher"
-cp ../dist/Jellyfin.Plugin.ProfileSwitcher.dll "$work/plugins/ProfileSwitcher/"
+cp ../dist/publish/Jellyfin.Plugin.ProfileSwitcher.dll "$work/plugins/ProfileSwitcher/"
 docker create --name "$server" -p 127.0.0.1:18096:8096 jellyfin/jellyfin:12.4 >/dev/null
 docker cp -q "$work/plugins" "$server:/config/"
 docker start "$server" >/dev/null

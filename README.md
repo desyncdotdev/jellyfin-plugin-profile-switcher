@@ -61,9 +61,12 @@ on the first load, so the script carries that across the reload.
 
 ## Development
 
-- `./build.sh` builds the plugin into `dist/`. It needs Docker.
-- `./tests/run.sh` runs the browser tests against a temporary Jellyfin server. It needs Docker, Node and Chrome.
-- `./package.sh` makes the zip and the `manifest.json` that Jellyfin installs from.
+```sh
+mise install
+mise run build
+mise run test
+mise run package
+```
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org). Merging the release pull request publishes a
 new version.

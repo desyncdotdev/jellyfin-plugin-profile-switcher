@@ -16,6 +16,7 @@
     var tag = document.currentScript;
     var askMode = (tag && tag.getAttribute('data-ask')) || 'Tv';
     var askAgainMinutes = parseInt((tag && tag.getAttribute('data-ask-again')) || '0', 10);
+    var buttonPlaces = ((tag && tag.getAttribute('data-buttons')) || '').split(' '); // any of: tv-bar, bar, menu
 
     /* ---------- Storage ---------- */
 
@@ -496,13 +497,21 @@
     var HEADER_CSS = '@media (min-width:100em){.layout-tv .skinHeader .sectionTabs{'
         + 'width:-webkit-fit-content;width:fit-content;max-width:35%}}';
 
+    function showsButton(place) {
+        return buttonPlaces.indexOf(place) !== -1;
+    }
+
     function addButtons() {
+        var tvLayout = document.documentElement.classList.contains('layout-tv');
+
         // TV and legacy layouts
         var userButton = document.querySelector('.skinHeader .headerUserButton');
-        if (userButton && !document.querySelector('.psw-header')) {
+        if (userButton && showsButton(tvLayout ? 'tv-bar' : 'bar') && !document.querySelector('.psw-header')) {
             var headerButton = button('headerButton headerButtonRight paper-icon-button-light psw-header', open);
             headerButton.title = 'Switch profile';
             headerButton.setAttribute('aria-label', 'Switch profile');
+            // The web client's themes highlight focused header buttons with this class, which it sets only in the TV layout.
+            if (tvLayout) headerButton.classList.add('show-focus');
             var icon = el('span', 'material-icons switch_account');
             icon.setAttribute('aria-hidden', 'true');
             headerButton.appendChild(icon);
@@ -519,9 +528,23 @@
             if (existing.classList.contains('hide') !== hide) existing.classList.toggle('hide');
         }
 
+        // Modern layout: copy the look of the user button, which has no padding because its picture fills it
+        var avatarButton = document.querySelector('[aria-controls=app-user-menu]');
+        if (avatarButton && showsButton('bar') && !avatarButton.parentNode.querySelector('.psw-toolbar')) {
+            var toolbarButton = button(avatarButton.className + ' psw-toolbar', open);
+            toolbarButton.title = 'Switch profile';
+            toolbarButton.setAttribute('aria-label', 'Switch profile');
+            toolbarButton.style.padding = '12px';
+            var toolbarIcon = el('span', 'material-icons switch_account');
+            toolbarIcon.setAttribute('aria-hidden', 'true');
+            toolbarButton.appendChild(toolbarIcon);
+            avatarButton.parentNode.style.whiteSpace = 'nowrap';
+            avatarButton.parentNode.insertBefore(toolbarButton, avatarButton);
+        }
+
         // Modern layout: copy the look of an existing entry in the user menu
         var menu = document.querySelector('#app-user-menu ul');
-        if (menu && menu.children.length && !menu.querySelector('.psw-menu')) {
+        if (menu && showsButton('menu') && menu.children.length && !menu.querySelector('.psw-menu')) {
             var model = menu.querySelector('li, a');
             if (model) {
                 var item = el('li', model.className + ' psw-menu');

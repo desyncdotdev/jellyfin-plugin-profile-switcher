@@ -75,9 +75,15 @@ public partial class InjectScriptMiddleware(RequestDelegate next, ILogger<Inject
     private static string ScriptTag()
     {
         var config = Plugin.Instance?.Configuration ?? new PluginConfiguration();
+        var buttons = string.Join(' ', new[]
+        {
+            config.ShowInTopBarOnTv ? "tv-bar" : null,
+            config.ShowInTopBar ? "bar" : null,
+            config.ShowInUserMenu ? "menu" : null
+        }.Where(name => name is not null));
         return string.Create(
             CultureInfo.InvariantCulture,
-            $"<script src=\"../ProfileSwitcher/client.js?v={_version}\" data-ask=\"{config.AskOnStart}\" data-ask-again=\"{Math.Max(0, config.AskAgainMinutes)}\"></script>");
+            $"<script src=\"../ProfileSwitcher/client.js?v={_version}\" data-ask=\"{config.AskOnStart}\" data-ask-again=\"{Math.Max(0, config.AskAgainMinutes)}\" data-buttons=\"{buttons}\"></script>");
     }
 
     [GeneratedRegex("<head(\\s[^>]*)?>", RegexOptions.IgnoreCase)]

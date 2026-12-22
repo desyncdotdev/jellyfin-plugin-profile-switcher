@@ -5,10 +5,10 @@ the password again.
 
 ![Who's watching? with three profiles](docs/picker.png)
 
-- **When it asks:** when Jellyfin opens on a TV, and again after 30 minutes away. Change both under Dashboard > Plugins >
-  Profile Switcher.
-- **Switching yourself:** use the button in the top bar on TVs, or **Switch profile** in the menu under your profile
-  picture.
+- **When it asks:** when Jellyfin opens on a TV, and again after 30 minutes away. Change both under **Profile Switcher** in
+  the Plugins section of the dashboard menu.
+- **Switching yourself:** use the button next to your profile picture in the top bar. Outside the TV layout, the menu
+  under your picture also has **Switch profile**. The plugin settings have a checkbox for each of these places.
 - **Add profile** opens the normal sign-in page. The other profiles stay signed in.
 - **Remove a profile** signs that account out on this device. The normal **Sign out** does the same.
 

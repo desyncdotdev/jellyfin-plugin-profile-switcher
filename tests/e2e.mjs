@@ -22,7 +22,10 @@ const context = await browser.newContext({
 const page = await context.newPage();
 page.setDefaultTimeout(15000);
 const errors = [];
-page.on('pageerror', e => errors.push(e.message));
+page.on('pageerror', e => {
+    // Jellyfin 12.0 reports this itself when a page closes while it is still loading.
+    if (e.message !== 'CancelledError') errors.push(e.message);
+});
 
 let app; // the frame the web client runs in
 let shellServer;
@@ -55,12 +58,7 @@ const signIn = async name => {
         .some(s => Object.values(s).some(p => p.name === n)), name);
 };
 const openPicker = async () => {
-    if (mode === 'webos') {
-        await app.locator('.psw-header').click();
-    } else {
-        await page.locator('[aria-controls=app-user-menu]').click();
-        await page.locator('.psw-menu').click();
-    }
+    await app.locator(mode === 'webos' ? '.psw-header' : '.psw-toolbar').click();
     await picker().waitFor();
 };
 
@@ -124,6 +122,18 @@ if (mode === 'webos') {
     ok('the header button is highlighted like the ones next to it');
 }
 
+if (mode === 'desktop') {
+    for (const [ name, width ] of [ [ 'phone', 390 ], [ 'home', 1280 ] ]) {
+        await page.setViewportSize({ width, height: 800 });
+        const icon = await page.locator('.psw-toolbar').boundingBox();
+        const avatar = await page.locator('[aria-controls=app-user-menu]').boundingBox();
+        assert.ok(icon.x + icon.width <= avatar.x && avatar.x + avatar.width <= width);
+        assert.ok(Math.abs(icon.y + icon.height / 2 - avatar.y - avatar.height / 2) < 2);
+        await shot(name);
+    }
+    ok('the switch button sits next to the user button');
+}
+
 await openPicker();
 await card('Add profile').click();
 await signIn('Robin');
@@ -167,6 +177,13 @@ if (mode === 'webos') {
     await page.keyboard.press('Escape');
     await picker().waitFor({ state: 'detached' });
     ok('Escape closes the picker');
+
+    await page.locator('[aria-controls=app-user-menu]').click();
+    await page.locator('.psw-menu').click();
+    await picker().waitFor();
+    await page.keyboard.press('Escape');
+    await picker().waitFor({ state: 'detached' });
+    ok('the user menu opens the picker too');
 
     // Signing out ends that login on the server, so the profile leaves the picker.
     await page.locator('[aria-controls=app-user-menu]').click();

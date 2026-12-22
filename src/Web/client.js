@@ -489,6 +489,14 @@
 
     /* ---------- Buttons in the web client ---------- */
 
+    /*
+     * On wide TV screens the web client gives the header tabs a focusable box of 55% of the screen, far wider than
+     * the tabs. The switch button pushes the buttons next to it under that box, and moving right from there then
+     * jumps back to the tabs. Fit the box to its tabs, and cap it so that long rows of tabs stay clear too.
+     */
+    var HEADER_CSS = '@media (min-width:100em){.layout-tv .skinHeader .sectionTabs{'
+        + 'width:-webkit-fit-content;width:fit-content;max-width:35%}}';
+
     function showsButton(place) {
         return buttonPlaces.indexOf(place) !== -1;
     }
@@ -508,6 +516,11 @@
             icon.setAttribute('aria-hidden', 'true');
             headerButton.appendChild(icon);
             userButton.parentNode.insertBefore(headerButton, userButton);
+            if (!document.getElementById('psw-header-style')) {
+                var headerStyle = el('style', '', HEADER_CSS);
+                headerStyle.id = 'psw-header-style';
+                document.head.appendChild(headerStyle);
+            }
         }
         var existing = document.querySelector('.psw-header');
         if (existing && userButton) {

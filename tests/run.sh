@@ -30,9 +30,11 @@ node setup.mjs
 
 node e2e.mjs desktop & desktop=$!
 node e2e.mjs webos & webos=$!
+node header.mjs & header=$!
 status=0
 wait "$desktop" || status=1
 wait "$webos" || status=1
+wait "$header" || status=1
 # Changes the settings of the server, so it runs after the others.
 node settings.mjs || status=1
 exit "$status"

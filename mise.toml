@@ -1,0 +1,26 @@
+[tools]
+dotnet = "10.0.405"
+node = "24.24.0"
+python = "3.14.11"
+
+[env]
+DOTNET_CLI_TELEMETRY_OPTOUT = "1"
+DOTNET_GENERATE_ASPNET_CERTIFICATE = "false"
+DOTNET_NOLOGO = "1"
+
+[settings]
+lockfile = true
+
+[tasks.build]
+description = "Build the plugin into dist/publish/, with the version from version.txt"
+run = "dotnet publish src -c Release -o dist/publish -v q -p:Version=$(cat version.txt).0"
+
+[tasks.package]
+description = "Make the zip and the manifest.json that Jellyfin installs from"
+depends = ["build"]
+run = "python package.py"
+
+[tasks.test]
+description = "Run the browser tests against a temporary Jellyfin server (needs Docker and Chrome)"
+depends = ["build"]
+run = "tests/run.sh"

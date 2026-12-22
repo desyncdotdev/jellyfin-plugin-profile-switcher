@@ -21,6 +21,12 @@ depends = ["build"]
 run = "python package.py"
 
 [tasks.test]
-description = "Run the browser tests against a temporary Jellyfin server (needs Docker and Chrome)"
+description = "Run the browser tests on the newest Jellyfin server (needs Docker and Chrome)"
 depends = ["build"]
-run = "tests/run.sh"
+# renovate: datasource=docker depName=jellyfin/jellyfin
+run = "tests/run.sh 12.4"
+
+[tasks."test:oldest"]
+description = "Run the browser tests on the oldest Jellyfin server the plugin supports"
+depends = ["build"]
+run = "tests/run.sh 12.0"

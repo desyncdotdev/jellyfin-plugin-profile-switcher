@@ -56,6 +56,8 @@ const shown = async () => {
     return [ ...tv, ...await count(null, '#app-user-menu ul', [ '.psw-toolbar', '.psw-menu' ]) ];
 };
 
+// Jellyfin throws an error when it leaves the home page just as the rows are added, so unload the page instead.
+await page.goto('about:blank');
 await page.goto(`${SERVER}/web/#/dashboard`);
 const menuItem = page.locator('[aria-labelledby=plugins-subheader] a', { hasText: 'Profile Switcher' });
 assert.match(await menuItem.textContent(), /^switch_account/);

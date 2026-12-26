@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.1](https://github.com/desyncdotdev/jellyfin-plugin-profile-switcher/compare/v1.1.0...v1.1.1) (2026-12-26)
+
+
+### 📦 Dependencies
+
+* update github actions ([#18](https://github.com/desyncdotdev/jellyfin-plugin-profile-switcher/issues/18)) ([5e6cc9d](https://github.com/desyncdotdev/jellyfin-plugin-profile-switcher/commit/5e6cc9d6722868f80d2f4c0a38a217702aa16136))
+* update jdx/mise-action action to v5.6.2 ([#15](https://github.com/desyncdotdev/jellyfin-plugin-profile-switcher/issues/15)) ([803a182](https://github.com/desyncdotdev/jellyfin-plugin-profile-switcher/commit/803a182d0214ae07cd081b6b00ff936fe0ea8a15))
+
+
+### 🧪 Tests
+
+* leave the home page safely in the settings test ([#16](https://github.com/desyncdotdev/jellyfin-plugin-profile-switcher/issues/16)) ([34032b9](https://github.com/desyncdotdev/jellyfin-plugin-profile-switcher/commit/34032b97bebc55e8211378b1e83af35ac954b767))
+
 ## [1.1.0](https://github.com/desyncdotdev/jellyfin-plugin-profile-switcher/compare/v1.0.0...v1.1.0) (2026-12-22)
 
 

@@ -419,7 +419,7 @@
         return Array.prototype.slice.call(overlay.querySelectorAll('button'));
     }
 
-    function moveFocus(key) {
+    function moveFocus(action) {
         var buttons = getButtons();
         var index = buttons.indexOf(document.activeElement);
         if (index === -1) {
@@ -428,8 +428,8 @@
         }
         var from = buttons[index].getBoundingClientRect();
 
-        if (key === 37 || key === 39) {
-            var next = buttons[index + (key === 37 ? -1 : 1)];
+        if (action === 'left' || action === 'right') {
+            var next = buttons[index + (action === 'left' ? -1 : 1)];
             if (next && Math.abs(next.getBoundingClientRect().top - from.top) < 5) next.focus();
             return;
         }
@@ -438,7 +438,7 @@
         var bestScore = Infinity;
         buttons.forEach(function (node) {
             var to = node.getBoundingClientRect();
-            var distance = key === 38 ? from.top - to.top : to.top - from.top;
+            var distance = action === 'up' ? from.top - to.top : to.top - from.top;
             if (distance < 5) return;
             var score = distance * 10 + Math.abs((to.left + to.right) - (from.left + from.right));
             if (score < bestScore) {
@@ -449,19 +449,38 @@
         if (best) best.focus();
     }
 
-    // Registered before the web client's own handlers, so the page underneath never sees these keys.
+    /*
+     * Key codes sent by remotes and controllers: browser arrow keys, the LG and Samsung remote keys, and
+     * the Xbox/UWP gamepad codes that the web client's keyboard navigation uses.
+     */
+    var KEY_ACTIONS = {
+        37: 'left', 140: 'left', 205: 'left', 214: 'left',
+        38: 'up', 138: 'up', 203: 'up', 211: 'up',
+        39: 'right', 141: 'right', 206: 'right', 213: 'right',
+        40: 'down', 139: 'down', 204: 'down', 212: 'down',
+        13: 'select', 32: 'select', 195: 'select',
+        27: 'back', 461: 'back', 10009: 'back', 196: 'back'
+    };
+
+    /*
+     * Registered before the web client's own handlers, so the page underneath never sees a key while the
+     * picker is open: Jellyfin would move focus on its hidden page, go back, or control playback.
+     * Keys without an action are only hidden, not cancelled, so Tab and browser shortcuts such as F5 keep
+     * working.
+     */
     window.addEventListener('keydown', function (e) {
         if (!overlay) return;
-        var key = e.keyCode;
         e.stopImmediatePropagation();
-        if (key === 9) return; // Tab
+        var action = KEY_ACTIONS[e.keyCode];
+        if (!action || e.ctrlKey || e.altKey || e.metaKey) return;
         e.preventDefault();
 
-        if (key >= 37 && key <= 40) {
-            moveFocus(key);
-        } else if ((key === 13 || key === 32) && !e.repeat) {
-            if (overlay.contains(document.activeElement)) document.activeElement.click();
-        } else if (key === 27 || key === 461 || key === 10009) { // Escape, Back on LG, Back on Samsung
+        if (action === 'left' || action === 'up' || action === 'right' || action === 'down') {
+            moveFocus(action);
+        } else if (action === 'select') {
+            // A held select must not choose a profile right after the key that opened the picker.
+            if (!e.repeat && overlay.contains(document.activeElement)) document.activeElement.click();
+        } else if (action === 'back') {
             if (removing) {
                 removing = false;
                 render();
@@ -583,7 +602,7 @@
     /* ---------- Start ---------- */
 
     function isTv() {
-        return /web0s|webos|tizen|smart-?tv|netcast/i.test(navigator.userAgent)
+        return /web0s|webos|tizen|smart-?tv|netcast|xbox/i.test(navigator.userAgent)
             || (localStorage.getItem('layout') || '').indexOf('tv') === 0
             || document.documentElement.classList.contains('layout-tv');
     }
